@@ -1,0 +1,27 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: mayu
+      MYSQL_DATABASE: fooddb
+    ports:
+      - "3307:3306"   # external:internal
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  backend:
+    build: ./backend
+    container_name: backend
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: mysql+pymysql://root:mayu@db:3306/fooddb
+    ports:
+      - "8000:8000"
+    command: >
+      sh -c "sleep 15 && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+volumes:
+  mysql_data:
